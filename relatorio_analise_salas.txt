@@ -1,0 +1,155 @@
+================================================================================
+RELATÓRIO TÉCNICO: ANÁLISE DE CONSISTÊNCIA DE SALAS FÍSICAS E TURMAS (SED - NCAAPI)
+================================================================================
+Data de Emissão: 09 de Junho de 2026
+Autor: Antigravity AI Pair Programming Agent
+Contexto: Integração com a API de Cadastro de Alunos (NCAAPI) da SED-SP
+Arquivos de Origem Analisados:
+  - Documentação Técnica (NCA048, NCA111, NCA114 PDFs)
+  - API SED 2026 - NCA048.csv (Relação de turmas e salas em Bertioga)
+================================================================================
+
+1. OBJETIVO DO RELATÓRIO
+--------------------------------------------------------------------------------
+Este documento tem como objetivo analisar e documentar o comportamento dos endpoints
+da NCAAPI referentes à infraestrutura física das escolas (salas e dependências) e 
+a alocação real de turmas (classes) do sistema da Secretaria de Educação (SED), 
+identificando inconsistências sistêmicas e propondo a lógica correta para o 
+cálculo de disponibilidade física de salas de aula.
+
+
+2. PREMISSAS TÉCNICAS E REGRAS DE NEGÓCIO IDENTIFICADAS
+--------------------------------------------------------------------------------
+A análise dos dados reais revelou regras implícitas cruciais para desenvolvedores:
+
+A. Comportamento do campo "outNumeroSala" (NCA048) vs "outNumSalas" (NCA111):
+   - No endpoint de detalhamento de turmas (NCA048), o número da sala é retornado
+     como uma string limpa de inteiros (ex: "1", "2", "10").
+   - No endpoint de cadastro de escolas (NCA111), as salas no array "outNumSalas"
+     são retornadas com preenchimento de zeros à esquerda (ex: "001", "002", "010").
+   - Ação Recomendada: Antes de cruzar os dados, o software deve normalizar ambos
+     os campos para o formato numérico/inteiro ou fazer o strip de caracteres.
+
+B. Diferença entre NCA111 (Salas Homologadas) e NCA114 (Dependências Físicas):
+   - O NCA114 (UnidadesPorEscola) retorna TODOS os espaços físicos cadastrados 
+     no sistema de infraestrutura da escola ("outNrDependencia", ex: 36 salas). 
+     Isso inclui banheiros, diretoria, secretaria e almoxarifados, sem distinção.
+   - O NCA111 (Escolas) retorna apenas as salas com Vinculação Pedagógica Ativa
+     ("outNumSalas"), classificando-as pelo tipo ("outTipoSala", ex: "SALA DE AULA").
+   - Ação Recomendada: Para fins de disponibilidade de "sala de aula", o NCA111
+     deve ser a fonte da estrutura, e não o NCA114.
+
+
+3. ESTUDO DE CASO: ESCOLA MUNICIPAL SEMENTES DO BEM (CIE: 10459)
+--------------------------------------------------------------------------------
+Ficha Física (NCA111):
+  - 7 Salas de Aula Comuns Homologadas (001 a 007)
+  - 2 Salas de Educação Especial Homologadas (023 e 024)
+  - Total: 9 Salas Educacionais.
+
+Ocupação Real Cadastrada (NCA048.csv):
+  - Turno Tarde: 6 turmas de Pré-Escola alocadas na Sala "1" simultaneamente.
+  - Turno Manhã: 5 turmas de Pré-Escola alocadas na Sala "1" simultaneamente.
+
+Diagnóstico Técnico de Inconsistência:
+  - Fisicamente é impossível alocar 6 turmas (cerca de 96 crianças) em uma única
+     sala com capacidade máxima para 20 alunos.
+  - As salas 2, 3, 4, 5, 6 e 7 constam como "livres" no sistema da SED, mas na
+    prática a escola distribui fisicamente as turmas nelas sem atualizar a 
+    especificidade da sala de cada turma no sistema da SED (cadastro unificado).
+
+
+4. ESTUDO DE CASO: E.M. GENÉSIO SEBASTIÃO DOS SANTOS (CIE: 580636)
+--------------------------------------------------------------------------------
+Ficha Física (NCA111):
+  - 11 Salas de Aula Comuns Homologadas (001 a 010, e 021)
+  - 2 Salas de Educação Especial (022 e 036)
+  - 1 Sala de Leitura (037)
+
+Estrutura Bruta (NCA114):
+  - 36 dependências físicas registradas. As dependências administrativas e de
+    serviço (ex: diretoria, copa) ocupam as numerações não pedagógicas.
+
+Ocupação Real Cadastrada (NCA048.csv):
+  - Turno Integral: Ocupa as salas 1 a 10 (10 salas). A sala 21 está livre.
+  - Turno Tarde: Ocupa as salas 1 a 6 e 8 a 10 (9 salas). As salas 7 e 21 estão livres.
+  - Ocupação de Educação Especial (AEE): Usa as salas 22 e 36 de forma correta.
+
+Diagnóstico Técnico:
+  - Esta escola possui um cadastro altamente consistente, onde as salas são 
+    individualizadas para as turmas, permitindo o cálculo matemático exato 
+    de salas livres/disponíveis por turno.
+
+
+5. MAPEAMENTO DE INCONSISTÊNCIAS IDENTIFICADAS NO BANCO DE DADOS (NCA048.csv)
+--------------------------------------------------------------------------------
+Ao varrer o cadastro de 443 registros de Bertioga, foram identificados 22 casos
+em que 2 ou mais turmas regulares dividem o mesmo espaço físico no mesmo turno:
+
+A. Escolas com Concentração Extrema (Cadastro Unificado/Simplificado):
+   * NEI PROFESSOR AMILTON JOSÉ DO AMPARO (CIE: 4474)
+     - Sala 91 (Turno Integral): 10 turmas de Berçário/Maternal alocadas na mesma sala.
+   * NEI BORACEIA II (CIE: 8817)
+     - Sala 1 (Turno Integral): 7 turmas de Berçário/Maternal alocadas na mesma sala.
+   * EM SEMENTES DO BEM (CIE: 10459)
+     - Sala 1 (Turno Tarde): 6 turmas de Pré-Escola alocadas na mesma sala.
+     - Sala 1 (Turno Manhã): 5 turmas de Pré-Escola alocadas na mesma sala.
+
+B. Escolas com Inconsistências de Médio Porte (2 a 4 turmas compartilhadas):
+   * NEI BORACEIA (CIE: 268768)
+     - Sala 6 (Turno Tarde): 4 turmas de Pré-Escola.
+     - Sala 6 (Turno Manhã): 2 turmas de Maternal 2.
+   * EM PROFA. MARIA LÚCIA SOARES MONTEIRO (CIE: 268773)
+     - Sala 1 (Turno Manhã): 4 turmas de Pré-Escola.
+   * NEI PROF.ª ZILMAR MOURA DOS SANTOS (CIE: 281273)
+     - Sala 7 (Turno Tarde): 4 turmas de Creche/Pré-Escola.
+   * EM PROFª CRISTINA DOS SANTOS (CIE: 23224)
+     - Sala 1 (Turno Tarde): 4 turmas de Pré-Escola.
+   * EMEIF JOSÉ CARLOS BUZINARO (CIE: 653861)
+     - Sala 1 (Turno Tarde): 2 turmas de Pré-Escola.
+     - Sala 2 (Turno Tarde): 2 turmas de Pré-Escola.
+   * NEI CHACARA VISTA LINDA (CIE: 196236)
+     - Sala 1 (Turno Integral): 2 turmas de Creche.
+     - Sala 5 (Turno Integral): 2 turmas de Creche.
+   * EM CAMINHOS DO BEM (CIE: 407264)
+     - Sala 1 (Turno Tarde): 2 turmas de Pré-Escola.
+     - Sala 3 (Turno Tarde): 1º Ano (Fundamental) + Pré-Escola compartilhando sala.
+   * EM PROF. JOSÉ INÁCIO HORA (CIE: 224133)
+     - Sala 1 (Turno Tarde): 1º Ano (Fundamental) + Pré-Escola compartilhando sala.
+
+C. Conclusão sobre as Inconsistências:
+   - A Educação Infantil (Creche/Maternal/Pré-Escola) concentra 95% dos casos.
+   - Isso ocorre por ser um espaço dinâmico que permite agrupamentos, ou por vício
+     de preenchimento das escolas municipais que cadastram as turmas sob um 
+     código representativo de pavilhão/área e não de sala de aula individual.
+
+
+6. DIRETRIZES PARA IMPLEMENTAÇÃO NO SISTEMA INTEGRADOR (CÁLCULO DE DISPONIBILIDADE)
+--------------------------------------------------------------------------------
+Para implementar a rotina de "Cálculo de Salas de Aula Disponíveis", o integrador
+deve seguir o algoritmo de 3 etapas abaixo:
+
+1. Obtenção do Inventário Físico Homologado (NCA111):
+   - Filtrar o retorno de "outNumSalas" onde "outTipoSala" seja igual a "SALA DE AULA".
+   - Criar um conjunto único (Set) dos números dessas salas, convertidos para inteiro.
+     Ex: {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15}.
+
+2. Obtenção da Lotação Ativa por Turno (NCA048):
+   - Coletar as turmas ativas do turno desejado.
+   - Obter o número da sala de cada turma ("outNumeroSala") e convertê-lo para inteiro.
+   - Ignorar salas de turmas classificadas como Educação Especial/AEE caso o seu 
+     sistema considere salas de recursos separadas.
+   - Criar o conjunto de salas ocupadas. Ex: {1, 2, 3, 5, 6, 7, 8}.
+
+3. Detecção de Inconsistência e Lógica de Subtração:
+   - Se uma sala constar com mais turmas do que sua capacidade física máxima suporta
+     ou se o número de turmas regulares alocadas na mesma sala no mesmo turno for > 1,
+     disparar um aviso: "Aviso: A Escola possui turmas cadastradas na mesma sala no 
+     sistema da SED. O cálculo de salas disponíveis pode estar impreciso".
+   - Salas Disponíveis = (Set de Salas Físicas NCA111) - (Set de Salas Ocupadas NCA048).
+     Qualquer sala que esteja no inventário físico e não esteja na lista de ocupação
+     daquele turno é considerada uma "Sala Livre".
+
+================================================================================
+FIM DO RELATÓRIO
+================================================================================
