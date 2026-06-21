@@ -1,4 +1,4 @@
-# Integração SED PDF — Download e Extração de Dados
+# Integração Documentação da API SED em PDF — Download e Extração de Dados
 
 Este projeto contém scripts em Shell Bash e Python destinados a automatizar o download e a análise dos documentos PDF de especificação de integração da **SED (Secretaria da Educação do Estado de São Paulo)**.
 
@@ -8,7 +8,7 @@ Os documentos PDF referem-se à documentação das APIs REST de cadastro de alun
 
 ## 📂 Estrutura do Projeto
 
-*   **[baixar_sed_pdf.sh](baixar_sed_pdf.sh)**: Script Bash para sistemas Linux/macOS. Lê uma lista externa de arquivos e realiza o download concorrente/sequencial para um diretório configurado.
+*   **[baixar_sed_pdf_bash.sh](baixar_sed_pdf_bash.sh)**: Script Bash para sistemas Linux/macOS. Lê uma lista externa de arquivos e realiza o download concorrente/sequencial para um diretório configurado.
 *   **[baixar_sed_pdf_win11.sh](baixar_sed_pdf_win11.sh)**: Script Bash otimizado (compatível com Git Bash / WSL no Windows 11). Contém a lista de arquivos embutida diretamente no script para facilitar o transporte e execução direta, salvando os PDFs localmente em uma pasta do projeto.
 *   **[nomes_sed.txt](nomes_sed.txt)**: Lista contendo os nomes exatos de todos os PDFs de integração da SED que devem ser baixados.
 *   **[search_pdf_tables.py](search_pdf_tables.py)**: Script Python que varre os arquivos baixados, extrai o texto interno com a biblioteca `pypdf` e busca padrões de código/tabelas de domínio (ex: códigos de "Tipo de Classe").
@@ -31,12 +31,12 @@ Os documentos PDF referem-se à documentação das APIs REST de cadastro de alun
 Temos duas abordagens para o download dos documentos da API:
 
 #### Opção A: Linux / Unix (Usando Lista Externa)
-O script [baixar_sed_pdf.sh](baixar_sed_pdf.sh) utiliza o arquivo de texto [nomes_sed.txt](nomes_sed.txt) como fonte dos nomes de arquivos a baixar.
+O script [baixar_sed_pdf_bash.sh](baixar_sed_pdf_bash.sh) utiliza o arquivo de texto [nomes_sed.txt](nomes_sed.txt) como fonte dos nomes de arquivos a baixar.
 
-1. Abra o arquivo [baixar_sed_pdf.sh](baixar_sed_pdf.sh) e configure a pasta de destino (`DESTINO`) e o caminho da lista (`LISTA`).
+1. Abra o arquivo [baixar_sed_pdf_bash.sh](baixar_sed_pdf_bash.sh) e configure a pasta de destino (`DESTINO`) e o caminho da lista (`LISTA`).
 2. Execute o script:
    ```bash
-   bash baixar_sed_pdf.sh
+   bash baixar_sed_pdf_bash.sh
    ```
 
 #### Opção B: Windows 11 / Git Bash (Lista Embutida)
