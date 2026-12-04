@@ -1,9 +1,9 @@
-#!/bin/bash
+﻿#!/bin/bash
 
-# Diretório do script
+# DiretÃ³rio do script
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Diretório onde os PDFs serão salvos
+# DiretÃ³rio onde os PDFs serÃ£o salvos
 DESTINO="$DIR/DOCMENTACAO_API_SED"
 
 # URL base da SED
@@ -94,7 +94,7 @@ ARQUIVOS=(
     "NCA143_SEESP_Integracao_PovosIndigenas.pdf"
 )
 
-# Criar pasta se não existi
+# Criar pasta se nÃ£o existi
 mkdir -p "$DESTINO"
 
 echo "--------------------------------------------------"
@@ -111,23 +111,23 @@ for arquivo in "${ARQUIVOS[@]}"; do
     DESTINO_ARQ="$DESTINO/$arquivo"
 
     echo ""
-    echo "→ Arquivo: $arquivo"
+    echo "â†’ Arquivo: $arquivo"
 
-    # Se já existe, pula
+    # Se jÃ¡ existe, pula
     if [[ -f "$DESTINO_ARQ" ]]; then
-        echo "   ✔ Já existe — pulando"
+        echo "   âœ” JÃ¡ existe â€” pulando"
         continue
     fi
 
-    echo "   ↓ Baixando..."
+    echo "   â†“ Baixando..."
     
-    # Adicionando --user-agent para evitar possíveis bloqueios simples
+    # Adicionando --user-agent para evitar possÃ­veis bloqueios simples
     wget -q --show-progress -O "$DESTINO_ARQ" "$URL"
 
     if [[ $? -eq 0 ]]; then
-        echo "   ✔ Download concluído"
+        echo "   âœ” Download concluÃ­do"
     else
-        echo "   ✖ ERRO ao baixar: $arquivo"
+        echo "   âœ– ERRO ao baixar: $arquivo"
         # Remove arquivo vazio ou corrompido se falha
         rm -f "$DESTINO_ARQ"
     fi
@@ -137,5 +137,5 @@ done
 echo ""
 echo "--------------------------------------------------"
 echo "PROCESSO FINALIZADO!"
-echo "Os arquivos estão em: $DESTINO"
+echo "Os arquivos estÃ£o em: $DESTINO"
 echo "--------------------------------------------------"
